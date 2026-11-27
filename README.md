@@ -38,4 +38,14 @@ This trains a byte-level BPE tokenizer from scratch on the corpus, with a 4,096-
 
 `configs/bible.json` holds every setting for the run. It trains a 12M-parameter GPT, written from scratch in PyTorch, on every chapter except each 20th, which is held out for validation. The checkpoint with the best validation loss is saved to `runs/bible/ckpt.pt`, along with the config and a log. On Apple Silicon, training uses the GPU (MPS). Runs are seeded, but MPS doesn't guarantee bit-identical results between runs.
 
+### Results
+
+Validation loss is measured on held-out chapters. Lower is better.
+
+| Run | Command | Params | Best val | At iter |
+|-----|---------|--------|----------|---------|
+| bible | `python scripts/train.py configs/bible.json` | 12.3M | 3.093 | 3750 |
+| bible-small | `... out_dir=runs/bible-small n_layer=4 n_head=4 n_embd=256` | 4.3M | 3.083 | 5000 (still improving) |
+| bible-drop3 | `... out_dir=runs/bible-drop3 dropout=0.3` | 12.3M | **3.042** | 4500 |
+
 `data/` and `runs/` are not committed.

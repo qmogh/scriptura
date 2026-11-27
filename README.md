@@ -24,4 +24,11 @@ This downloads the World English Bible (66-book Protestant canon) plain-text cha
 
 This joins the 1,189 chapters, in canonical order, into `data/processed/bible/corpus.txt`. Book and chapter headings stay in. Byte-order marks, trailing spaces and non-breaking spaces are removed. The result is about 760k words using 78 distinct characters.
 
+## Tokenizer
+
+    pip install -r requirements.txt
+    python scripts/train_tokenizer.py
+
+This trains a byte-level BPE tokenizer from scratch on the corpus, with a 4,096-token vocabulary, and saves it to `data/processed/bible/tokenizer.json`. The `tokenizers` library supplies the algorithm only. Every merge is learned from the corpus. Training is deterministic and takes about a second.
+
 `data/` is not committed.

@@ -31,4 +31,11 @@ This joins the 1,189 chapters, in canonical order, into `data/processed/bible/co
 
 This trains a byte-level BPE tokenizer from scratch on the corpus, with a 4,096-token vocabulary, and saves it to `data/processed/bible/tokenizer.json`. The `tokenizers` library supplies the algorithm only. Every merge is learned from the corpus. Training is deterministic and takes about a second.
 
-`data/` is not committed.
+## Training
+
+    python scripts/train.py configs/bible.json
+    python scripts/sample.py runs/bible "The LORD is my shepherd"
+
+`configs/bible.json` holds every setting for the run. It trains a 12M-parameter GPT, written from scratch in PyTorch, on every chapter except each 20th, which is held out for validation. The checkpoint with the best validation loss is saved to `runs/bible/ckpt.pt`, along with the config and a log. On Apple Silicon, training uses the GPU (MPS). Runs are seeded, but MPS doesn't guarantee bit-identical results between runs.
+
+`data/` and `runs/` are not committed.

@@ -20,4 +20,8 @@ To make it interesting, and faithfully a learning project, here are my rules:
 
 This downloads the World English Bible (66-book Protestant canon) plain-text chapter files from ebible.org into `data/raw/bible/` and checks them against a pinned sha256. ebible.org rebuilds these files from time to time. If the check fails, the source text has changed, and the pin should only be updated on purpose.
 
+    python3 scripts/build_corpus.py
+
+This joins the 1,189 chapters, in canonical order, into `data/processed/bible/corpus.txt`. Book and chapter headings stay in. Byte-order marks, trailing spaces and non-breaking spaces are removed. The result is about 760k words using 78 distinct characters.
+
 `data/` is not committed.

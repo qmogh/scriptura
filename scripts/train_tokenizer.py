@@ -1,17 +1,23 @@
-"""Train a byte-level BPE tokenizer from scratch on the Bible corpus.
+"""Train a byte-level BPE tokenizer from scratch on one text's corpus.
+
+    python scripts/train_tokenizer.py bible
 
 Uses the `tokenizers` library for the algorithm only: the vocabulary starts empty
 (256 byte tokens) and every merge is learned from corpus.txt.
 """
+import sys
 from pathlib import Path
 
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
-VOCAB_SIZE = 4096  # ponytail: picked for a ~4M-char corpus; sweep 2k-8k once there's a model to compare
+# ponytail: hand-picked by corpus size (bible ~4M chars, torah ~0.8M); sweep once there are models to compare
+VOCAB_SIZES = {"bible": 4096, "torah": 2048}
+text = sys.argv[1]
+VOCAB_SIZE = VOCAB_SIZES[text]
 EOT = "<|endoftext|>"  # separates chapters during training
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data/processed/bible"
+DATA = ROOT / "data/processed" / text
 corpus = (DATA / "corpus.txt").read_text(encoding="utf-8")
 chapters = corpus.split("\n\n")
 

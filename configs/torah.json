@@ -1,0 +1,18 @@
+{
+  "text": "torah",
+  "out_dir": "runs/torah",
+  "seed": 1337,
+  "block_size": 256,
+  "n_layer": 4,
+  "n_head": 4,
+  "n_embd": 256,
+  "dropout": 0.3,
+  "batch_size": 32,
+  "lr": 0.001,
+  "min_lr": 0.0001,
+  "warmup_iters": 100,
+  "max_iters": 4000,
+  "weight_decay": 0.1,
+  "eval_interval": 200,
+  "eval_iters": 50
+}

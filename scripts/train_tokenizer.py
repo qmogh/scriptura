@@ -10,8 +10,8 @@ from pathlib import Path
 
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
-# ponytail: hand-picked by corpus size (bible ~4M chars, torah ~0.8M); sweep once there are models to compare
-VOCAB_SIZES = {"bible": 4096, "torah": 2048}
+# ponytail: hand-picked by corpus size (bible ~4M chars, torah and quran ~0.8M); sweep once there are models to compare
+VOCAB_SIZES = {"bible": 4096, "torah": 2048, "quran": 2048}
 text = sys.argv[1]
 VOCAB_SIZE = VOCAB_SIZES[text]
 EOT = "<|endoftext|>"  # separates chapters during training

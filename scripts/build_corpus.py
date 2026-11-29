@@ -3,9 +3,11 @@
     python scripts/build_corpus.py bible   # WEB, all 66 books
     python scripts/build_corpus.py torah   # WEB, Genesis-Deuteronomy
     python scripts/build_corpus.py quran   # Pickthall, 114 surahs
+    python scripts/build_corpus.py gita    # Arnold, 18 chapters
 
 Keeps heading lines so the model sees structure. Strips BOMs, trailing spaces, and non-breaking spaces.
 """
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -36,11 +38,29 @@ def tanzil_chapters():
     return [clean(f"Surah {s}.\n" + "\n".join(surahs[s])) for s in sorted(surahs)]
 
 
+def gutenberg_gita_chapters():
+    # Verse sits between each "CHAPTER <roman>" line and its "HERE END..." colophon (missing on some
+    # chapters, so the next heading or the footnotes also end a chapter). Preface and license are skipped.
+    lines = (ROOT / "data/raw/gita/pg2388.txt").read_text(encoding="utf-8").splitlines()
+    chapters, current = [], None
+    for line in lines:
+        s = line.strip()
+        if re.fullmatch(r"CHAPTER [IVXL]+", s):
+            current = [f"Chapter {len(chapters) + 1}."]
+            chapters.append(current)
+        elif s.startswith(("HERE END", "[FN#1]")):
+            current = None
+        elif current is not None and s:  # drop stanza breaks: a blank line separates chapters
+            current.append(re.sub(r"\[FN#\w+\]", "", s).replace("``", '"'))
+    return [clean("\n".join(c)) for c in chapters]
+
+
 # text -> (chapter loader, expected chapter count, expected opening)
 TEXTS = {
     "bible": (lambda: web_chapters(None), 1189, "The First Book of Moses"),
     "torah": (lambda: web_chapters({"GEN", "EXO", "LEV", "NUM", "DEU"}), 187, "The First Book of Moses"),
     "quran": (tanzil_chapters, 114, "Surah 1.\nIn the name of Allah"),
+    "gita": (gutenberg_gita_chapters, 18, "Chapter 1.\nDhritirashtra:"),
 }
 text = sys.argv[1]
 load, expected, opening = TEXTS[text]

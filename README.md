@@ -47,5 +47,6 @@ Validation loss is measured on held-out chapters. Lower is better.
 | bible | `python scripts/train.py configs/bible.json` | 12.3M | 3.093 | 3750 |
 | bible-small | `... out_dir=runs/bible-small n_layer=4 n_head=4 n_embd=256` | 4.3M | 3.083 | 5000 (still improving) |
 | bible-drop3 | `... out_dir=runs/bible-drop3 dropout=0.3` | 12.3M | **3.042** | 4500 |
+| bible-small-drop3 | `... out_dir=runs/bible-small-drop3 n_layer=4 n_head=4 n_embd=256 dropout=0.3 max_iters=10000` | 4.3M | 3.057 | 10000 (still improving) |
 
 `data/` and `runs/` are not committed.

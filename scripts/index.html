@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scriptura</title>
+<style>
+  :root {
+    --bg: #f7f4ee; --surface: #fffdf9; --ink: #1f1c17; --muted: #6f675b;
+    --line: #e3ddd2; --accent: #7a4b1e; --accent-ink: #fffdf9; --focus: #b8783a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16140f; --surface: #1f1c16; --ink: #ece6da; --muted: #a39a8b;
+      --line: #35302a; --accent: #d9a46a; --accent-ink: #16140f; --focus: #e8b984;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+  main { max-width: 1180px; margin: 0 auto; padding: 48px 16px 32px; }
+  header h1 { font: 600 2.4rem/1 var(--serif); margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 8px 0 0; color: var(--muted); }
+  form { display: flex; gap: 8px; margin: 32px 0 12px; }
+  input {
+    flex: 1; min-width: 0; padding: 12px 14px; font: 1.05rem var(--serif); color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  }
+  button {
+    padding: 12px 18px; font: 600 0.95rem var(--sans); border-radius: 8px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent);
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+  .examples button {
+    padding: 4px 10px; font: 0.9rem var(--serif); background: transparent; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 999px;
+  }
+  .note { margin: 20px 0 28px; color: var(--muted); font-size: 0.9rem; max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  article { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  article h2 { margin: 0; font: 600 1.15rem var(--serif); }
+  article .src { margin: 2px 0 14px; color: var(--muted); font-size: 0.8rem; }
+  .text { font: 1rem/1.6 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .text strong { font-weight: 600; }
+  .text.waiting { color: var(--muted); font-style: italic; }
+  .error { color: #b3261e; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>scriptura.</h1>
+    <p>An experiment in language and faith</p>
+  </header>
+
+  <form id="form">
+    <input id="prompt" name="prompt" maxlength="300" autocomplete="off" placeholder="Begin a passage…" aria-label="Begin a passage">
+    <button id="go" type="submit">Continue</button>
+  </form>
+  <div class="examples">
+    Try:
+    <button type="button">Concerning forgiveness,</button>
+    <button type="button">The soul</button>
+    <button type="button">Love is</button>
+    <button type="button">In the beginning</button>
+  </div>
+
+  <p class="note">Each model was trained from scratch on one text and nothing else. It continues your words in that text's voice. It doesn't answer questions, and it often makes no sense. Leave the box empty to let each model start a chapter of its own.</p>
+
+  <section class="grid" aria-live="polite">
+    <article><h2>Bible</h2><p class="src">World English Bible · 66 books</p><p class="text" id="bible"></p></article>
+    <article><h2>Torah</h2><p class="src">World English Bible · Genesis–Deuteronomy</p><p class="text" id="torah"></p></article>
+    <article><h2>Quran</h2><p class="src">Pickthall, 1930</p><p class="text" id="quran"></p></article>
+    <article><h2>Bhagavad Gita</h2><p class="src">Edwin Arnold, 1885</p><p class="text" id="gita"></p></article>
+  </section>
+
+  <footer>Runs locally · Experimental AI, not religious authority.</footer>
+</main>
+<script>
+  const form = document.getElementById("form");
+  const input = document.getElementById("prompt");
+  const go = document.getElementById("go");
+  const names = ["bible", "torah", "quran", "gita"];
+
+  function show(name, prompt, rest) {
+    const el = document.getElementById(name);
+    el.className = "text";
+    el.replaceChildren();
+    if (prompt) {
+      const b = document.createElement("strong");
+      b.textContent = prompt;
+      el.append(b);
+    }
+    el.append(rest);
+  }
+
+  async function run() {
+    const prompt = input.value;
+    go.disabled = true;
+    for (const n of names) {
+      const el = document.getElementById(n);
+      el.className = "text waiting";
+      el.textContent = "Writing…";
+    }
+    try {
+      const res = await fetch("/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+      const out = await res.json();
+      for (const n of names) show(n, prompt, out[n]);
+    } catch (err) {
+      for (const n of names) {
+        const el = document.getElementById(n);
+        el.className = "text error";
+        el.textContent = `Couldn't generate: ${err.message}. Is scripts/serve.py running?`;
+      }
+    } finally {
+      go.disabled = false;
+    }
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
+  document.querySelectorAll(".examples button").forEach((b) =>
+    b.addEventListener("click", () => { input.value = b.textContent; run(); }));
+</script>
+</body>
+</html>

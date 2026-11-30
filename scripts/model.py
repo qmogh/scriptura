@@ -1,7 +1,13 @@
 """A small GPT: token + position embeddings, pre-norm transformer blocks, tied output head."""
+from pathlib import Path
+
 import torch
 import torch.nn as nn
+from tokenizers import Tokenizer
 from torch.nn import functional as F
+
+ROOT = Path(__file__).resolve().parent.parent
+DEVICE = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
 
 
 class Block(nn.Module):
@@ -56,3 +62,20 @@ class GPT(nn.Module):
                 break
             idx = torch.cat([idx, nxt], dim=1)
         return idx
+
+
+def load_run(run):
+    """Load a trained run (e.g. "runs/bible") and its tokenizer."""
+    ckpt = torch.load(ROOT / run / "ckpt.pt", map_location=DEVICE)
+    tok = Tokenizer.from_file(str(ROOT / "data/processed" / ckpt["cfg"]["text"] / "tokenizer.json"))
+    model = GPT(ckpt["cfg"], tok.get_vocab_size()).to(DEVICE)
+    model.load_state_dict(ckpt["model"])
+    return model.eval(), tok
+
+
+def complete(model, tok, prompt, n=300, temperature=0.8, top_k=50):
+    """Return the model's continuation of prompt (without the prompt). An empty prompt starts a new chapter."""
+    eot = tok.token_to_id("<|endoftext|>")
+    start = tok.encode(prompt).ids if prompt else [eot]
+    idx = model.generate(torch.tensor([start], device=DEVICE), n, temperature, top_k, stop=eot)
+    return tok.decode(idx[0, len(start):].tolist())

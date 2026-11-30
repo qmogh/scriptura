@@ -55,12 +55,6 @@ This trains a byte-level BPE tokenizer from scratch on the corpus, and saves it 
 
 `configs/bible.json` holds every setting for the run. It trains a 12M-parameter GPT, written from scratch in PyTorch, on every chapter except each 20th, which is held out for validation. The checkpoint with the best validation loss is saved to `runs/bible/ckpt.pt`, along with the config and a log. On Apple Silicon, training uses the GPU (MPS). Runs are seeded, but MPS doesn't guarantee bit-identical results between runs.
 
-## Compare
-
-    python scripts/serve.py
-
-Then open http://127.0.0.1:8000. Type the start of a passage and all four models continue it side by side. Each model only continues text in the voice of its scripture. None of them answer questions. The server runs locally and only listens on 127.0.0.1.
-
 ### Results
 
 Validation loss is measured on held-out chapters. Lower is better. Losses only compare within one text: each text has its own tokenizer and held-out chapters.
@@ -76,3 +70,9 @@ Validation loss is measured on held-out chapters. Lower is better. Losses only c
 | gita | `python scripts/train.py configs/gita.json` | 0.8M | 4.749 | 425 |
 
 `data/` and `runs/` are not committed.
+
+## Compare
+
+    python scripts/serve.py
+
+Then open http://127.0.0.1:8000. Type the start of a passage and all four models continue it side by side. Each model only continues text in the voice of its scripture. None of them answer questions. The server runs locally and only listens on 127.0.0.1.
